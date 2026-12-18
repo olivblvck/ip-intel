@@ -90,9 +90,6 @@ brew install --cask powershell
 
 Na macOS nie ma blokady skryptów (Execution Policy), więc nic więcej nie trzeba ustawiać.
 
-### Uwagi dla macOS
-
-- **Polskie znaki w Excelu.** PowerShell 7 zapisuje UTF-8 bez znacznika BOM i Excel na Macu może wtedy pokazywać „krzaki” zamiast polskich liter (dotyczy tylko nazw firm ze znakami diakrytycznymi). Żeby tego uniknąć, zmień w skrypcie `-Encoding UTF8` na `-Encoding utf8BOM`. Plik możesz też otworzyć w Numbers.
 - **Proxy.** Na Macu skrypt nie pobiera ustawień proxy z systemu. Jeśli jesteś za proxy, ustaw je przed uruchomieniem:
 
   ```bash
