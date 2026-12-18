@@ -7,8 +7,6 @@ Skrypt bierze listę adresów IP z pliku `ip.txt` i dla każdego adresu sprawdza
 
 Wyniki zapisuje do pliku `wyniki_whois.csv`.
 
-Działa na **Windows** (wbudowany PowerShell 5.1 albo PowerShell 7) i na **macOS / Linux** (PowerShell 7).
-
 ---
 
 ## 1. Przygotowanie plików
@@ -21,7 +19,7 @@ whois/
 └── ip.txt        ← lista adresów IP
 ```
 
-Plik `ip.txt` zawiera **jeden adres IP w każdej linii** (IPv4 lub IPv6):
+Plik `ip.txt` zawiera **jeden adres IP w każdej linii**, przykładowo:
 
 ```
 8.8.8.8
@@ -30,11 +28,9 @@ Plik `ip.txt` zawiera **jeden adres IP w każdej linii** (IPv4 lub IPv6):
 2001:4860:4860::8888
 ```
 
-- Puste linie i spacje na początku lub końcu linii są pomijane.
-- Powtórzone adresy są sprawdzane tylko raz.
 - W pliku mają być **same adresy**, bez komentarzy i bez zakresów CIDR (np. `10.0.0.0/8`). Nieprawidłowa linia skończy się błędem w kolumnie `Status`.
 
-Plik wynikowy `wyniki_whois.csv` powstaje **w tym samym folderze co skrypt**, bez względu na to, z którego folderu go uruchomisz.
+Plik wynikowy `wyniki_whois.csv` powstaje **w tym samym folderze co skrypt**.
 
 ---
 
@@ -72,9 +68,9 @@ pwsh -ExecutionPolicy Bypass -File .\whois.ps1
 
 ## 3. macOS
 
-Skrypt działa na macOS, ale potrzebny jest **PowerShell 7** (`pwsh`), bo macOS nie ma PowerShella wbudowanego.
+Skrypt działa na macOS, ale potrzebny jest **PowerShell 7** (`pwsh`).
 
-### Instalacja PowerShell 7 (jednorazowo)
+### Instalacja PowerShell 7 
 
 Przez Homebrew:
 
@@ -82,18 +78,10 @@ Przez Homebrew:
 brew install --cask powershell
 ```
 
-Jeśli nie masz Homebrew, instalator `.pkg` znajdziesz na stronie Microsoftu (szukaj: „Install PowerShell on macOS”).
-
-Sprawdź, czy instalacja się udała:
-
-```bash
-pwsh --version
-```
-
 ### Uruchomienie
 
 1. Otwórz **Terminal**.
-2. Przejdź do folderu ze skryptem. Wpisz `cd ` (ze spacją na końcu), przeciągnij folder z Findera do okna Terminala i naciśnij Enter.
+2. Przejdź do folderu ze skryptem. 
 3. Uruchom skrypt:
 
    ```bash
@@ -141,7 +129,7 @@ Jeśli w kolumnie `Status` jest `BLAD`, pozostałe pola dla tego adresu mogą by
 
 ---
 
-## 5. Ile to trwa
+## 5. Czas wykonania skryptu
 
 Skrypt celowo robi przerwy, żeby nie przekroczyć limitów zapytań w API: około **7 sekund na jeden adres IP**, a dłużej, gdy adres jest ogłaszany przez kilka ASN.
 
@@ -163,3 +151,34 @@ Skrypt przerywasz klawiszami **Ctrl+C**. Uwaga: wyniki są zapisywane dopiero na
 - Windows: PowerShell 5.1 (wbudowany w Windows 10/11) lub PowerShell 7.
 - macOS / Linux: PowerShell 7.
 - Nie trzeba zakładać kont ani zdobywać kluczy API.
+
+
+## 7. Pomysły rozwoju:
+ 
+ 
+### Nowe źródła danych
+ 
+- [ ] **VirusTotal**: liczba silników oznaczających adres jako złośliwy, reputacja, data ostatniej analizy. Klucz API brany ze zmiennej środowiskowej `VT_API_KEY`, nigdy zapisany w kodzie. Darmowy klucz pozwala na 4 zapytania na minutę.
+- [ ] **AbuseIPDB**: ocena nadużyć (abuse confidence score) i liczba zgłoszeń.
+- [ ] **Reverse DNS (PTR)**: nazwa hosta dla adresu IP.
+- [ ] **Geolokalizacja**: miasto i region, a nie tylko kraj z rejestru.
+ 
+### Poprawki obecnych wyników
+ 
+- [ ] Kolumna `Wlasciciel` brana tylko z roli `registrant`, a gdy jej brak, z nazwy sieci (`name` w RDAP). Dziś trafiają do niej też osoby kontaktowe.
+- [ ] Osobne kolumny na zakres przydziału z RDAP i prefiks z BGP, zamiast jednej wspólnej `Zakres`.
+- [ ] Ponawianie zapytań także przy błędach serwera (HTTP 500, 502, 503), a nie tylko przy 429.
+ 
+### Wygoda i niezawodność
+ 
+- [ ] Sprawdzanie, czy każda linia w `ip.txt` jest poprawnym adresem IP, i pomijanie komentarzy (`#`).
+- [ ] Zapisywanie wyników na bieżąco po każdym adresie, żeby po przerwaniu (Ctrl+C) nic nie przepadło.
+- [ ] Wznawianie pracy: pomijanie adresów, które już są w pliku CSV.
+- [ ] Parametry wywołania, np. `-InputFile`, `-OutputFile`, `-SkipVirusTotal`.
+- [ ] Informacja o postępie z szacowanym czasem do końca.
+ 
+### Inne formaty
+ 
+- [ ] Eksport do JSON (na potrzeby innych narzędzi?).
+- [ ] Raport HTML z podświetlonymi adresami oznaczonymi jako złośliwe.
+ 
