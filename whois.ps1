@@ -1,14 +1,14 @@
-# Konfiguracja proxy
+# proxy config
 $proxy = [System.Net.WebRequest]::GetSystemWebProxy()
 $proxy.Credentials = [System.Net.CredentialCache]::DefaultNetworkCredentials
 [System.Net.WebRequest]::DefaultWebProxy = $proxy
 
-# Pliki
+# pliki
 $folder = $PSScriptRoot
 $inputFile = Join-Path $folder "ip.txt"
 $outputFile = Join-Path $folder "wyniki_whois.csv"
 
-# Funkcja pobierania danych z obsluga limitow
+# funkcja pobierania danych z obsluga limitow
 function Get-ApiData {
     param([string]$Url)
 
@@ -207,5 +207,5 @@ $results | Export-Csv $outputFile `
     -Delimiter ";"
 
 Write-Host ""
-Write-Host "GOTOWE!" -ForegroundColor Green
-Write-Host "Wyniki zapisano w: $outputFile"
+Write-Host "GOTOWE: " -ForegroundColor Green
+Write-Host "Wyniki zapisano w $outputFile"
